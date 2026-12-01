@@ -1,4 +1,5 @@
 import os
+import uuid
 import requests
 import streamlit as st
 # -----------------------------
@@ -14,6 +15,9 @@ st.title("📚 PDF RAG Chatbot")
 # -----------------------------
 # Session State
 # -----------------------------
+if "session_id" not in st.session_state:
+    st.session_state.session_id = str(uuid.uuid4())
+
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
@@ -36,12 +40,15 @@ if uploaded_file is not None:
                 f"{API_URL}/upload",
                 files={
                     "file": (
-                        uploaded_file.name,
-                        uploaded_file.getvalue(),
-                        "application/pdf"
-                    )
-                }
-            )
+                            uploaded_file.name,
+                            uploaded_file.getvalue(),
+                            "application/pdf"
+                            )
+                     },
+    headers={
+        "X-Session-ID": st.session_state.session_id
+    }
+)
             if response.status_code == 200:
                 result = response.json()
                 status = result.get("status")
@@ -91,7 +98,10 @@ if question:
         try:
             response = requests.post(
                 f"{API_URL}/ask",
-                json=payload
+                json=payload,
+                headers={
+                    "X-Session-ID": st.session_state.session_id
+                }
             )
             if response.status_code == 200:
                 answer = response.json()["answer"]

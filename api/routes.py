@@ -1,4 +1,4 @@
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Header, HTTPException, UploadFile
 
 from api.backend.models import AnswerResponse, QuestionRequest, UploadResponse
 from api.services.pdf_service import PDFService
@@ -15,8 +15,12 @@ async def health_check():
 
 
 @router.post("/upload", response_model=UploadResponse)
-async def upload_pdf(file: UploadFile = File(...)):
+async def upload_pdf(
+    file: UploadFile = File(...),
+    session_id: str = Header(..., alias="X-Session-ID")
+):
     try:
+        pdf_service = PDFService(session_id=session_id)
         result = pdf_service.upload_pdf(file)
         return UploadResponse(**result)
     except HTTPException:
@@ -26,8 +30,13 @@ async def upload_pdf(file: UploadFile = File(...)):
 
 
 @router.post("/ask", response_model=AnswerResponse)
-async def ask_question(request: QuestionRequest):
+async def ask_question(
+    request: QuestionRequest,
+    session_id: str = Header(..., alias="X-Session-ID")
+):
     try:
+        pdf_service = PDFService(session_id=session_id)
+        rag_service = RAGService(pdf_service)
         answer = rag_service.ask_question(request.question)
         return AnswerResponse(answer=answer)
     except HTTPException:

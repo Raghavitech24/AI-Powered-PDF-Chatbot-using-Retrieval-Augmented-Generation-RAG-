@@ -6,7 +6,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from api.config import (
     UPLOAD_FOLDER,
     CHUNK_SIZE,
-    CHUNK_OVERLAP
+    CHUNK_OVERLAP,
+    VECTOR_FOLDER
 )
 from api.services.hash_service import (
     get_file_hash,
@@ -26,8 +27,35 @@ class PDFService:
     - Split into chunks
     - Create or update FAISS vector database
     """
-    def __init__(self):
-        self.vector_service = VectorService()
+    def __init__(self, session_id):
+        from uuid import UUID
+
+        try:
+            self.session_id = str(UUID(session_id))
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid session ID."
+            )
+
+        self.upload_folder = os.path.join(
+            UPLOAD_FOLDER,
+            self.session_id
+        )
+
+        self.hash_file = os.path.join(
+            self.upload_folder,
+            "file_hashes.json"
+        )
+
+        os.makedirs(self.upload_folder, exist_ok=True)
+
+        self.vector_service = VectorService(
+            vector_folder=os.path.join(
+                VECTOR_FOLDER,
+                self.session_id
+            )
+        )
     def upload_pdf(self, uploaded_file):
         """
         Upload and process a PDF.

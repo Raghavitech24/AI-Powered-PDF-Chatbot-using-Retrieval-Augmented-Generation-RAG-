@@ -3,12 +3,13 @@ from langchain_community.vectorstores import FAISS
 from api.config import VECTOR_FOLDER, TOP_K
 from api.services.embedding_service import EmbeddingService
 class VectorService:
-    def __init__(self):
+    def __init__(self, vector_folder):
+        self.vector_folder = vector_folder
         self.embedding = EmbeddingService.get_embedding()
 
     def get_vector_path(self):
-        return VECTOR_FOLDER
-
+        return self.vector_folder
+    
     def load_vector_db(self):
         vector_path = self.get_vector_path()
 
