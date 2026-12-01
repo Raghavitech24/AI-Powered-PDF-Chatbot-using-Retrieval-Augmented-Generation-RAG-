@@ -69,7 +69,7 @@ chatbot-api/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/chatbot-api.git
+https://github.com/Raghavitech24/AI-Powered-PDF-Chatbot-using-Retrieval-Augmented-Generation-RAG-.git
 ```
 
 ### 2. Navigate to the Project Directory
